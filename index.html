@@ -431,17 +431,49 @@
           <button type="button" id="sc-use-custom-btn" class="px-4 py-2 rounded-xl border border-jade text-jade dark:text-emerald-300 hover:bg-jade hover:text-white text-xs font-semibold transition-colors shrink-0">Dùng câu này</button>
         </div>
 
-        <!-- Result Box -->
-        <div id="sc-result" class="hidden rounded-2xl p-4 border bg-paper/70 dark:bg-night-bg/60 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="sc-score-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-jade text-white">100%</span>
-              <span id="sc-feedback-text" class="text-sm font-semibold">Phát âm chuẩn quá luôn!</span>
-            </div>
-            <span class="text-[11px] text-ink-muted dark:text-night-muted">Máy nghe được: <strong id="sc-heard-text" class="font-zh text-ink dark:text-night-ink">...</strong></span>
+        <!-- Live Listening Indicator -->
+        <div id="sc-live-box" class="hidden rounded-2xl p-3.5 border border-seal/30 bg-seal-light/50 dark:bg-seal/10 flex items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-seal animate-ping shrink-0"></span>
+            <span class="font-semibold text-seal shrink-0">Đang thu âm:</span>
+            <span id="sc-live-transcript" class="font-zh text-base font-medium text-ink dark:text-night-ink truncate">Hãy đọc to và rõ vào micro...</span>
           </div>
-          <div class="text-xs text-ink-muted dark:text-night-muted">So sánh từng chữ:</div>
-          <div id="sc-char-diff" class="flex flex-wrap gap-2"></div>
+          <span class="text-[11px] text-ink-muted dark:text-night-muted shrink-0 hidden sm:inline">Nói xong đợi 2 giây tự chấm</span>
+        </div>
+
+        <!-- Result Box -->
+        <div id="sc-result" class="hidden rounded-2xl p-4 sm:p-5 border bg-paper/80 dark:bg-night-bg/70 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="sc-score-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-jade text-white tabular-nums">100%</span>
+              <span id="sc-feedback-text" class="text-sm font-bold">Phát âm chuẩn quá luôn!</span>
+            </div>
+            <button type="button" id="sc-listen-slow-btn" class="px-3 py-1.5 rounded-xl bg-surface dark:bg-night-card border border-[#E5DDD0] dark:border-night-border hover:border-jade text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-jade dark:text-emerald-400"></i> Nghe mẫu chậm (0.7x)
+            </button>
+          </div>
+
+          <div class="w-full h-2 bg-stone-200 dark:bg-night-border rounded-full overflow-hidden">
+            <div id="sc-score-bar" class="h-full bg-jade rounded-full transition-all duration-500" style="width: 100%"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-ink-muted dark:text-night-muted">Máy nghe được: <strong id="sc-heard-text" class="font-zh text-base text-ink dark:text-night-ink">...</strong></span>
+            <span id="sc-match-count" class="text-ink-muted dark:text-night-muted font-medium"></span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-ink-muted dark:text-night-muted">So sánh từng chữ:</div>
+            <div id="sc-char-diff" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Detailed "Cần đọc như nào" Coaching -->
+          <div class="pt-3 border-t border-[#E5DDD0] dark:border-night-border space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-jade dark:text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Hướng dẫn cần đọc như nào:
+            </div>
+            <div id="sc-coaching-list" class="space-y-1.5 text-xs leading-relaxed"></div>
+          </div>
         </div>
       </div>
 
@@ -2706,11 +2738,16 @@
         }
       });
 
-      // Pronunciation Checker (Web Speech API zh-CN)
+      // Pronunciation Checker (High-Sensitivity Web Speech API zh-CN + Coaching)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let scTarget = { hanzi: '决定', pinyin: 'jué dìng', meaning: 'Quyết định' };
       let scRecognition = null;
       let scListening = false;
+      let scSilenceTimer = null;
+      let scMaxTimer = null;
+      let scLatestAlternatives = [];
+      let scLatestText = '';
+      let scEvaluated = false;
 
       function getSpeechPool() {
         const level = (document.getElementById('speech-check-level') || {}).value || 'hsk3';
@@ -2727,6 +2764,8 @@
         document.getElementById('sc-pinyin').textContent = scTarget.pinyin || '';
         document.getElementById('sc-meaning').textContent = scTarget.meaning || '';
         document.getElementById('sc-result').classList.add('hidden');
+        const live = document.getElementById('sc-live-box');
+        if (live) live.classList.add('hidden');
       }
 
       function pickNextSpeechTarget() {
@@ -2747,51 +2786,137 @@
       };
 
       function cleanZhForCompare(str) {
-        return String(str || '').replace(/[\s.,!?;:，。！？；：、“”"'（）()]/g, '').trim();
+        return String(str || '').replace(/[\s.,!?;:，。！？；：、“”"'（）()·]/g, '').trim();
       }
 
-      function evaluatePronunciation(heardRaw) {
-        const target = cleanZhForCompare(scTarget.hanzi);
-        const heard = cleanZhForCompare(heardRaw);
-        const targetChars = Array.from(target);
-        const heardChars = Array.from(heard);
+      function detectToneInfo(syllable) {
+        const s = syllable.toLowerCase();
+        if (/[āēīōūǖ]/.test(s)) return { num: 1, name: 'Thanh 1', tip: 'đọc cao, ngang đều, giữ giọng thẳng (như ngân nốt cao)' };
+        if (/[áéíóúǘ]/.test(s)) return { num: 2, name: 'Thanh 2', tip: 'kéo giọng từ giữa đi vút lên cao (gần giống dấu sắc nhưng mượt hơn)' };
+        if (/[ǎěǐǒǔǚ]/.test(s)) return { num: 3, name: 'Thanh 3', tip: 'hạ giọng trầm xuống thấp rồi hơi hất nhẹ lên (gần giống dấu hỏi)' };
+        if (/[àèìòùǜ]/.test(s)) return { num: 4, name: 'Thanh 4', tip: 'đọc dứt khoát từ trên cao rơi thẳng xuống thấp, ngắn và rõ' };
+        return { num: 5, name: 'Thanh nhẹ', tip: 'đọc lướt nhẹ và ngắn, không nhấn giọng' };
+      }
 
+      function getMouthTip(syllable) {
+        const s = syllable.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (s.startsWith('zh')) return 'uốn cong lưỡi lên vòm trên (giống "tr" nặng)';
+        if (s.startsWith('ch')) return 'uốn lưỡi như "tr" và bật hơi mạnh ra ngoài';
+        if (s.startsWith('sh')) return 'uốn cong lưỡi, đọc giống "s" nặng';
+        if (s.startsWith('q')) return 'mặt lưỡi áp sát vòm, đọc "ch" nhưng bật hơi mạnh';
+        if (s.startsWith('j')) return 'đầu lưỡi chạm răng dưới, đọc "ch" nhẹ, KHÔNG bật hơi';
+        if (s.startsWith('x')) return 'kéo nhẹ khóe miệng, đọc "x" mảnh và mềm';
+        if (s.startsWith('p')) return 'mím môi rồi bật hơi mạnh';
+        if (s.startsWith('t')) return 'đầu lưỡi chạm chân răng rồi bật hơi mạnh';
+        if (s.startsWith('k')) return 'đọc từ cuống họng ("kh") bật hơi rõ';
+        if (s.startsWith('c')) return 'lưỡi phẳng sau răng trên, bật hơi mạnh ("ts")';
+        if (s.startsWith('z')) return 'lưỡi phẳng sau răng trên, đọc "ch/ts" KHÔNG bật hơi';
+        if (s.startsWith('r')) return 'uốn nhẹ đầu lưỡi, rung nhẹ giữa âm "r" và "d"';
+        if (syllable.includes('ü') || /(j|q|x)u/.test(s)) return 'tròn môi hình chữ "u" nhưng phát âm chữ "i"';
+        return '';
+      }
+
+      function buildCoachingHtml(pinyinStr, matchedCount, totalCount) {
+        const parts = String(pinyinStr || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) {
+          return `<div class="p-2.5 rounded-xl bg-surface dark:bg-night-card border border-[#E8E0D3] dark:border-night-border">Hãy bấm <strong>Nghe mẫu chậm (0.7x)</strong> phía trên để nghe rõ từng âm tiết và ngắt nhịp trước khi đọc lại nhé.</div>`;
+        }
+        const items = parts.map(syl => {
+          const tone = detectToneInfo(syl);
+          const mouth = getMouthTip(syl);
+          return `<div class="p-2.5 rounded-xl bg-surface dark:bg-night-card border border-[#E8E0D3] dark:border-night-border flex items-start gap-2">
+            <span class="px-2 py-0.5 rounded-lg bg-jade-light dark:bg-jade/20 text-jade dark:text-emerald-300 font-bold shrink-0">${escapeHtml(syl)}</span>
+            <div>
+              <strong class="text-ink dark:text-night-ink">${tone.name}:</strong> ${tone.tip}${mouth ? `. <span class="text-seal font-medium">Mẹo lưỡi/hơi:</span> ${mouth}` : ''}.
+            </div>
+          </div>`;
+        });
+        if (matchedCount < totalCount) {
+          items.unshift(`<div class="p-2.5 rounded-xl bg-seal-light/60 dark:bg-seal/15 border border-seal/25 text-ink dark:text-night-ink">
+            <strong>Mẹo để máy bắt nhạy hơn:</strong> Đọc gần micro hơn, ngắt rõ từng chữ và nhấn rõ <strong>thanh điệu</strong> (Thanh 2 lên hẳn, Thanh 4 xuống hẳn) — chỉ cần lệch nhẹ thanh điệu là máy dễ nghe sang chữ khác.
+          </div>`);
+        }
+        return items.join('');
+      }
+
+      function scoreCandidate(targetChars, heardRaw) {
+        const heard = cleanZhForCompare(heardRaw);
+        const heardChars = Array.from(heard);
         let matched = 0;
-        const diffHtml = targetChars.map(ch => {
+        const statuses = targetChars.map(ch => {
           const idx = heardChars.indexOf(ch);
-          const ok = idx !== -1;
-          if (ok) {
+          if (idx !== -1) {
             matched++;
             heardChars.splice(idx, 1);
+            return true;
           }
-          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-zh text-lg font-semibold border ${ok
-            ? 'bg-jade-light dark:bg-jade/25 border-jade/40 text-jade dark:text-emerald-300'
-            : 'bg-seal-light dark:bg-seal/20 border-seal/40 text-seal'}">${ch}</span>`;
-        }).join('');
-
+          return false;
+        });
         const score = targetChars.length ? Math.round((matched / targetChars.length) * 100) : 0;
+        return { score, matched, statuses, heardRaw };
+      }
+
+      function evaluatePronunciation(candidates) {
+        const target = cleanZhForCompare(scTarget.hanzi);
+        const targetChars = Array.from(target);
+        const list = (candidates || []).map(x => String(x || '').trim()).filter(Boolean);
+
+        let best = { score: 0, matched: 0, statuses: targetChars.map(() => false), heardRaw: '' };
+        if (list.length) {
+          for (const cand of list) {
+            const res = scoreCandidate(targetChars, cand);
+            if (res.score > best.score || (res.score === best.score && !best.heardRaw)) {
+              best = res;
+            }
+          }
+        }
+
+        const diffHtml = targetChars.map((ch, i) => `
+          <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-zh text-xl font-semibold border ${best.statuses[i]
+            ? 'bg-jade-light dark:bg-jade/25 border-jade/40 text-jade dark:text-emerald-300'
+            : 'bg-seal-light dark:bg-seal/20 border-seal/40 text-seal'}">
+            ${ch}
+            <span class="text-[11px] font-sans">${best.statuses[i] ? '✓' : '✗'}</span>
+          </span>
+        `).join('');
+
+        document.getElementById('sc-live-box')?.classList.add('hidden');
         document.getElementById('sc-result').classList.remove('hidden');
-        document.getElementById('sc-heard-text').textContent = heardRaw || '(chưa nghe rõ)';
+        document.getElementById('sc-heard-text').textContent = best.heardRaw || '(chưa thu được tiếng rõ ràng)';
+        document.getElementById('sc-match-count').textContent = `Khớp ${best.matched}/${targetChars.length} chữ`;
         document.getElementById('sc-char-diff').innerHTML = diffHtml;
 
         const badge = document.getElementById('sc-score-badge');
-        badge.textContent = `${score}%`;
-        badge.className = score >= 80
-          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-jade text-white'
-          : score >= 50
-          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-gold text-white'
-          : 'px-2.5 py-1 rounded-full text-xs font-bold bg-seal text-white';
+        const bar = document.getElementById('sc-score-bar');
+        badge.textContent = `${best.score}%`;
+        bar.style.width = `${Math.max(4, best.score)}%`;
 
-        const msg = score === 100
-          ? 'Chuẩn không cần chỉnh! Giọng siêu hay luôn!'
-          : score >= 80
-          ? 'Gần chuẩn tuyệt đối rồi! Giữ phong độ nhé.'
-          : score >= 50
-          ? 'Khá ổn rồi, nghe mẫu lại các chữ màu đỏ nha.'
-          : 'Chưa khớp lắm, thử đọc chậm và rõ thanh điệu hơn nhé.';
+        if (best.score >= 80) {
+          badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-jade text-white tabular-nums';
+          bar.className = 'h-full bg-jade rounded-full transition-all duration-500';
+        } else if (best.score >= 50) {
+          badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-gold text-white tabular-nums';
+          bar.className = 'h-full bg-gold rounded-full transition-all duration-500';
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-sm font-bold bg-seal text-white tabular-nums';
+          bar.className = 'h-full bg-seal rounded-full transition-all duration-500';
+        }
+
+        const msg = best.score === 100
+          ? 'Chuẩn không cần chỉnh! Phát âm siêu hay luôn!'
+          : best.score >= 80
+          ? 'Rất chuẩn rồi! Chỉ còn xíu xiu nữa là tuyệt đối.'
+          : best.score >= 50
+          ? 'Khá ổn rồi! Chỉnh lại mấy chữ dấu ✗ bên dưới là đẹp.'
+          : best.heardRaw
+          ? 'Chưa khớp lắm — xem hướng dẫn cách đọc bên dưới nhé.'
+          : 'Micro chưa nghe rõ — thử bấm đọc to và rõ hơn chút nhé.';
         document.getElementById('sc-feedback-text').textContent = msg;
 
-        if (score >= 80) {
+        document.getElementById('sc-coaching-list').innerHTML = buildCoachingHtml(scTarget.pinyin, best.matched, targetChars.length);
+        if (window.lucide) lucide.createIcons();
+
+        if (best.score >= 80) {
           state.xp += 15;
           saveState();
           markStepDone('pinyin', 10);
@@ -2799,21 +2924,53 @@
         }
       }
 
+      function clearScTimers() {
+        if (scSilenceTimer) { clearTimeout(scSilenceTimer); scSilenceTimer = null; }
+        if (scMaxTimer) { clearTimeout(scMaxTimer); scMaxTimer = null; }
+      }
+
       function setScListeningUI(on) {
         scListening = on;
         const btn = document.getElementById('sc-record-btn');
         const label = document.getElementById('sc-record-label');
+        const liveBox = document.getElementById('sc-live-box');
         if (!btn || !label) return;
         if (on) {
           btn.classList.add('ring-4', 'ring-seal/30', 'animate-pulse');
-          label.textContent = 'Đang nghe... (bấm để dừng)';
+          label.textContent = 'Đang nghe... (bấm để chấm ngay)';
+          if (liveBox) {
+            liveBox.classList.remove('hidden');
+            document.getElementById('sc-live-transcript').textContent = 'Hãy đọc to và rõ vào micro...';
+          }
+          document.getElementById('sc-result').classList.add('hidden');
         } else {
           btn.classList.remove('ring-4', 'ring-seal/30', 'animate-pulse');
           label.textContent = 'Bấm để đọc theo';
+          if (liveBox) liveBox.classList.add('hidden');
+        }
+      }
+
+      function stopAndEvaluateSc() {
+        clearScTimers();
+        if (scRecognition) {
+          try { scRecognition.stop(); } catch (e) {}
+        }
+        setScListeningUI(false);
+        if (!scEvaluated) {
+          scEvaluated = true;
+          const allCandidates = [...scLatestAlternatives];
+          if (scLatestText && !allCandidates.includes(scLatestText)) allCandidates.unshift(scLatestText);
+          evaluatePronunciation(allCandidates);
         }
       }
 
       document.getElementById('sc-listen-btn')?.addEventListener('click', () => speakZh(scTarget.hanzi));
+      document.getElementById('sc-listen-slow-btn')?.addEventListener('click', () => {
+        const prev = state.speechRate;
+        state.speechRate = 0.68;
+        speakZh(scTarget.hanzi);
+        setTimeout(() => { state.speechRate = prev; }, 250);
+      });
       document.getElementById('sc-next-btn')?.addEventListener('click', pickNextSpeechTarget);
       document.getElementById('speech-check-level')?.addEventListener('change', pickNextSpeechTarget);
       document.getElementById('sc-use-custom-btn')?.addEventListener('click', () => {
@@ -2829,42 +2986,95 @@
           showToast('Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở bằng Chrome hoặc Safari nhé!', 'warn');
           return;
         }
-        if (scListening && scRecognition) {
-          try { scRecognition.stop(); } catch (e) {}
-          setScListeningUI(false);
+        if (scListening) {
+          stopAndEvaluateSc();
           return;
         }
         try {
+          if (currentAudioGlobalStop) currentAudioGlobalStop();
+          scLatestAlternatives = [];
+          scLatestText = '';
+          scEvaluated = false;
+
           scRecognition = new SpeechRec();
           scRecognition.lang = 'zh-CN';
-          scRecognition.interimResults = false;
-          scRecognition.maxAlternatives = 1;
+          scRecognition.interimResults = true;
+          scRecognition.continuous = true;
+          scRecognition.maxAlternatives = 5;
           setScListeningUI(true);
 
+          scMaxTimer = setTimeout(() => {
+            if (scListening) stopAndEvaluateSc();
+          }, 9000);
+
           scRecognition.onresult = event => {
-            const transcript = event.results?.[0]?.[0]?.transcript || '';
-            setScListeningUI(false);
-            evaluatePronunciation(transcript);
+            let liveCombined = '';
+            const alts = [];
+            for (let i = 0; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res && res[0]) liveCombined += res[0].transcript || '';
+              for (let j = 0; j < res.length; j++) {
+                if (res[j] && res[j].transcript) alts.push(res[j].transcript);
+              }
+            }
+            scLatestText = liveCombined.trim();
+            if (alts.length) scLatestAlternatives = [scLatestText, ...alts];
+
+            const liveEl = document.getElementById('sc-live-transcript');
+            if (liveEl && scLatestText) liveEl.textContent = scLatestText;
+
+            // Auto-stop & score 1.8s after user pauses speaking
+            if (scSilenceTimer) clearTimeout(scSilenceTimer);
+            scSilenceTimer = setTimeout(() => {
+              if (scListening && scLatestText) stopAndEvaluateSc();
+            }, 1800);
           };
+
           scRecognition.onerror = err => {
-            setScListeningUI(false);
             if (err && err.error === 'not-allowed') {
-              showToast('Hãy cho phép trang web dùng Micro trên trình duyệt nhé!', 'warn');
-            } else if (err && err.error === 'no-speech') {
-              showToast('Chưa nghe thấy giọng nói, bạn thử bấm lại gần micro hơn nhé.', 'warn');
-            } else {
-              showToast('Không nhận diện được giọng nói lúc này. Thử lại nhé!', 'warn');
+              clearScTimers();
+              setScListeningUI(false);
+              scEvaluated = true;
+              showToast('Hãy cho phép trang web dùng Micro trong cài đặt trình duyệt nhé!', 'warn');
+            } else if (err && err.error === 'audio-capture') {
+              clearScTimers();
+              setScListeningUI(false);
+              scEvaluated = true;
+              showToast('Không tìm thấy Micro trên thiết bị này.', 'warn');
+            }
+            // For 'no-speech', let onend handle final evaluation cleanly
+          };
+
+          scRecognition.onend = () => {
+            clearScTimers();
+            setScListeningUI(false);
+            if (!scEvaluated) {
+              scEvaluated = true;
+              const allCandidates = [...scLatestAlternatives];
+              if (scLatestText && !allCandidates.includes(scLatestText)) allCandidates.unshift(scLatestText);
+              evaluatePronunciation(allCandidates);
             }
           };
-          scRecognition.onend = () => setScListeningUI(false);
+
           scRecognition.start();
         } catch (e) {
+          clearScTimers();
           setScListeningUI(false);
-          showToast('Không thể bật Micro. Hãy kiểm tra quyền truy cập micro.', 'warn');
+          showToast('Không thể bật Micro. Hãy kiểm tra quyền truy cập micro hoặc mở bằng Chrome/Safari.', 'warn');
         }
       });
 
-      // Keyboard shortcuts for flashcards
+      function currentAudioGlobalStop() {
+        try {
+          const a = document.getElementById('tts-audio-player');
+          if (a) { a.pause(); a.currentTime = 0; }
+        } catch (e) {}
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      // Keyboard shortcuts for flashcards      // Keyboard shortcuts for flashcards
       document.addEventListener('keydown', e => {
         if (activeView !== 'flashcards') return;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
