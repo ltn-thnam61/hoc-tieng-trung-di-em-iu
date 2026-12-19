@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
   <title>Huyền Trang iu dấuuuu · Học Tiếng Trung Mỗi Tối</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -724,6 +725,8 @@
     </div>
   </div>
 
+  <audio id="tts-audio-player" preload="none" referrerpolicy="no-referrer"></audio>
+
   <!-- Toast Container -->
   <!-- Mobile Fixed Bottom Navigation Bar -->
   <nav id="mobile-bottom-nav" aria-label="Điều hướng điện thoại" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 dark:bg-night-bg/95 backdrop-blur-md border-t border-[#E5DDD0] dark:border-night-border pb-safe">
@@ -1278,73 +1281,124 @@
       }, 2800);
     }
 
-    let currentAudio = null;
-    function fallbackSpeechSynthesis(text) {
+    let ttsVoicesReady = false;
+    if ('speechSynthesis' in window) {
+      const preloadVoices = () => {
+        try {
+          const vs = window.speechSynthesis.getVoices();
+          if (vs && vs.length > 0) ttsVoicesReady = true;
+        } catch (e) {}
+      };
+      preloadVoices();
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', preloadVoices);
+      }
+    }
+
+    function getChineseVoice() {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('zh-cn'))
+          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'))
+          || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function speakWithSynthesis(text, onFail) {
       try {
         if (!('speechSynthesis' in window)) {
-          showToast('Không phát được âm thanh. Bạn hãy thử mở file bằng Chrome/Safari nhé.', 'warn');
-          return;
+          if (onFail) onFail();
+          return false;
         }
         window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
+        if (typeof window.speechSynthesis.resume === 'function') {
+          window.speechSynthesis.resume();
+        }
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'zh-CN';
         utter.rate = state.speechRate || 0.95;
-        const voices = window.speechSynthesis.getVoices();
-        const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-cn'))
-          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+        const zhVoice = getChineseVoice();
         if (zhVoice) utter.voice = zhVoice;
-        utter.onerror = () => showToast('Trình duyệt chưa có gói giọng tiếng Trung hoặc đang chặn âm thanh.', 'warn');
+        let errored = false;
+        utter.onerror = () => {
+          if (errored) return;
+          errored = true;
+          if (onFail) onFail();
+        };
         window.speechSynthesis.speak(utter);
+        return true;
       } catch (e) {
-        showToast('Không thể phát âm thanh lúc này.', 'warn');
+        if (onFail) onFail();
+        return false;
       }
     }
 
     function speakZh(text) {
       const cleanText = String(text || '').trim();
       if (!cleanText) return;
-      if (currentAudio) {
-        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
-        currentAudio = null;
-      }
+
+      const audio = document.getElementById('tts-audio-player') || new Audio();
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
 
-      const encoded = encodeURIComponent(cleanText);
-      const sources = [
-        `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
-        `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`
-      ];
-
-      function trySource(idx) {
-        if (idx >= sources.length) {
-          fallbackSpeechSynthesis(cleanText);
-          return;
-        }
-        const audio = new Audio();
-        audio.preload = 'auto';
-        audio.referrerPolicy = 'no-referrer';
-        audio.playbackRate = state.speechRate || 0.95;
-        audio.src = sources[idx];
-        currentAudio = audio;
-
-        let settled = false;
-        const fail = () => {
-          if (settled) return;
-          settled = true;
-          if (currentAudio === audio) currentAudio = null;
-          trySource(idx + 1);
-        };
-        audio.onerror = fail;
-        const p = audio.play();
-        if (p && typeof p.then === 'function') {
-          p.then(() => { settled = true; }).catch(fail);
-        }
+      // If browser already has a native Chinese voice (iOS Safari, macOS, Windows w/ zh pack, most Android),
+      // speak synchronously inside the tap/click event so mobile autoplay policy never blocks it.
+      const nativeZhVoice = getChineseVoice();
+      if (nativeZhVoice) {
+        speakWithSynthesis(cleanText, () => playOnlineTts(audio, cleanText, 0));
+        return;
       }
 
-      trySource(0);
+      // Otherwise play crisp Mandarin MP3 directly (fixed Youdao le=zh + Google TTS with no-referrer)
+      playOnlineTts(audio, cleanText, 0);
+    }
+
+    function playOnlineTts(audio, cleanText, idx) {
+      const encoded = encodeURIComponent(cleanText);
+      const sources = [
+        `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`,
+        `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`,
+        `https://dict.youdao.com/dictvoice?audio=${encoded}&type=0`
+      ];
+
+      if (idx >= sources.length) {
+        const ok = speakWithSynthesis(cleanText, () => {
+          showToast('Chưa phát được tiếng. Hãy kiểm tra âm lượng máy hoặc chế độ im lặng nhé!', 'warn');
+        });
+        if (!ok) {
+          showToast('Trình duyệt đang chặn âm thanh hoặc chưa hỗ trợ giọng tiếng Trung.', 'warn');
+        }
+        return;
+      }
+
+      let settled = false;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        audio.onerror = null;
+        audio.onloadedmetadata = null;
+        playOnlineTts(audio, cleanText, idx + 1);
+      };
+
+      audio.onerror = fail;
+      audio.onloadedmetadata = () => {
+        try { audio.playbackRate = state.speechRate || 0.95; } catch (e) {}
+      };
+      audio.src = sources[idx];
+      try { audio.load(); } catch (e) {}
+
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          settled = true;
+          try { audio.playbackRate = state.speechRate || 0.95; } catch (e) {}
+        }).catch(fail);
+      }
     }
 
     function playGentleChime() {
