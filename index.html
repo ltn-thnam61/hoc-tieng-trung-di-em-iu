@@ -2738,11 +2738,13 @@
         }
       });
 
-      // Pronunciation Checker (High-Sensitivity Web Speech API zh-CN + Coaching)
+      // Pronunciation Checker (High-Sensitivity Web Speech API zh-CN + Session Isolation Fix)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let scTarget = { hanzi: '决定', pinyin: 'jué dìng', meaning: 'Quyết định' };
       let scRecognition = null;
       let scListening = false;
+      let scStarting = false;
+      let scSessionId = 0;
       let scSilenceTimer = null;
       let scMaxTimer = null;
       let scLatestAlternatives = [];
@@ -2769,6 +2771,7 @@
       }
 
       function pickNextSpeechTarget() {
+        if (scListening || scStarting) destroyActiveRecognition();
         const pool = getSpeechPool();
         if (!pool.length) return;
         let pick = pool[Math.floor(Math.random() * pool.length)];
@@ -2929,8 +2932,24 @@
         if (scMaxTimer) { clearTimeout(scMaxTimer); scMaxTimer = null; }
       }
 
+      function destroyActiveRecognition() {
+        scSessionId++;
+        clearScTimers();
+        if (scRecognition) {
+          const oldRec = scRecognition;
+          scRecognition = null;
+          oldRec.onresult = null;
+          oldRec.onerror = null;
+          oldRec.onend = null;
+          oldRec.onstart = null;
+          try { oldRec.abort(); } catch (e) {}
+        }
+        scListening = false;
+        scStarting = false;
+        setScListeningUI(false);
+      }
+
       function setScListeningUI(on) {
-        scListening = on;
         const btn = document.getElementById('sc-record-btn');
         const label = document.getElementById('sc-record-label');
         const liveBox = document.getElementById('sc-live-box');
@@ -2950,18 +2969,27 @@
         }
       }
 
-      function stopAndEvaluateSc() {
+      function finalizeSession(mySessionId) {
+        if (mySessionId !== scSessionId || scEvaluated) return;
+        scEvaluated = true;
         clearScTimers();
-        if (scRecognition) {
-          try { scRecognition.stop(); } catch (e) {}
-        }
+        scListening = false;
+        scStarting = false;
         setScListeningUI(false);
-        if (!scEvaluated) {
-          scEvaluated = true;
-          const allCandidates = [...scLatestAlternatives];
-          if (scLatestText && !allCandidates.includes(scLatestText)) allCandidates.unshift(scLatestText);
-          evaluatePronunciation(allCandidates);
+
+        if (scRecognition) {
+          const oldRec = scRecognition;
+          scRecognition = null;
+          oldRec.onresult = null;
+          oldRec.onerror = null;
+          oldRec.onend = null;
+          oldRec.onstart = null;
+          try { oldRec.stop(); } catch (e) {}
         }
+
+        const allCandidates = [...scLatestAlternatives];
+        if (scLatestText && !allCandidates.includes(scLatestText)) allCandidates.unshift(scLatestText);
+        evaluatePronunciation(allCandidates);
       }
 
       document.getElementById('sc-listen-btn')?.addEventListener('click', () => speakZh(scTarget.hanzi));
@@ -2976,6 +3004,7 @@
       document.getElementById('sc-use-custom-btn')?.addEventListener('click', () => {
         const val = (document.getElementById('sc-custom-input').value || '').trim();
         if (!val) { showToast('Bạn nhập ít nhất 1 chữ Hán nhé!', 'warn'); return; }
+        if (scListening || scStarting) destroyActiveRecognition();
         scTarget = { hanzi: val, pinyin: '', meaning: 'Câu tự nhập của bạn' };
         renderSpeechTarget();
         speakZh(val);
@@ -2987,81 +3016,94 @@
           return;
         }
         if (scListening) {
-          stopAndEvaluateSc();
+          finalizeSession(scSessionId);
           return;
         }
-        try {
-          if (currentAudioGlobalStop) currentAudioGlobalStop();
-          scLatestAlternatives = [];
-          scLatestText = '';
-          scEvaluated = false;
+        if (scStarting) return;
 
-          scRecognition = new SpeechRec();
-          scRecognition.lang = 'zh-CN';
-          scRecognition.interimResults = true;
-          scRecognition.continuous = true;
-          scRecognition.maxAlternatives = 5;
-          setScListeningUI(true);
+        // Cleanly release any previous mic session & wait briefly before starting fresh
+        destroyActiveRecognition();
+        currentAudioGlobalStop();
 
-          scMaxTimer = setTimeout(() => {
-            if (scListening) stopAndEvaluateSc();
-          }, 9000);
+        const mySessionId = scSessionId;
+        scStarting = true;
+        scLatestAlternatives = [];
+        scLatestText = '';
+        scEvaluated = false;
 
-          scRecognition.onresult = event => {
-            let liveCombined = '';
-            const alts = [];
-            for (let i = 0; i < event.results.length; i++) {
-              const res = event.results[i];
-              if (res && res[0]) liveCombined += res[0].transcript || '';
-              for (let j = 0; j < res.length; j++) {
-                if (res[j] && res[j].transcript) alts.push(res[j].transcript);
+        setScListeningUI(true);
+
+        setTimeout(() => {
+          if (mySessionId !== scSessionId) return;
+          try {
+            const rec = new SpeechRec();
+            rec.lang = 'zh-CN';
+            rec.interimResults = true;
+            rec.continuous = true;
+            rec.maxAlternatives = 5;
+            scRecognition = rec;
+
+            scMaxTimer = setTimeout(() => {
+              if (mySessionId === scSessionId && scListening) finalizeSession(mySessionId);
+            }, 9000);
+
+            rec.onstart = () => {
+              if (mySessionId !== scSessionId) return;
+              scStarting = false;
+              scListening = true;
+              setScListeningUI(true);
+            };
+
+            rec.onresult = event => {
+              if (mySessionId !== scSessionId) return;
+              let liveCombined = '';
+              const alts = [];
+              for (let i = 0; i < event.results.length; i++) {
+                const res = event.results[i];
+                if (res && res[0]) liveCombined += res[0].transcript || '';
+                for (let j = 0; j < res.length; j++) {
+                  if (res[j] && res[j].transcript) alts.push(res[j].transcript);
+                }
               }
-            }
-            scLatestText = liveCombined.trim();
-            if (alts.length) scLatestAlternatives = [scLatestText, ...alts];
+              scLatestText = liveCombined.trim();
+              if (alts.length) scLatestAlternatives = [scLatestText, ...alts];
 
-            const liveEl = document.getElementById('sc-live-transcript');
-            if (liveEl && scLatestText) liveEl.textContent = scLatestText;
+              const liveEl = document.getElementById('sc-live-transcript');
+              if (liveEl && scLatestText) liveEl.textContent = scLatestText;
 
-            // Auto-stop & score 1.8s after user pauses speaking
-            if (scSilenceTimer) clearTimeout(scSilenceTimer);
-            scSilenceTimer = setTimeout(() => {
-              if (scListening && scLatestText) stopAndEvaluateSc();
-            }, 1800);
-          };
+              if (scSilenceTimer) clearTimeout(scSilenceTimer);
+              scSilenceTimer = setTimeout(() => {
+                if (mySessionId === scSessionId && scListening && scLatestText) finalizeSession(mySessionId);
+              }, 1800);
+            };
 
-          scRecognition.onerror = err => {
-            if (err && err.error === 'not-allowed') {
-              clearScTimers();
-              setScListeningUI(false);
-              scEvaluated = true;
-              showToast('Hãy cho phép trang web dùng Micro trong cài đặt trình duyệt nhé!', 'warn');
-            } else if (err && err.error === 'audio-capture') {
-              clearScTimers();
-              setScListeningUI(false);
-              scEvaluated = true;
-              showToast('Không tìm thấy Micro trên thiết bị này.', 'warn');
-            }
-            // For 'no-speech', let onend handle final evaluation cleanly
-          };
+            rec.onerror = err => {
+              if (mySessionId !== scSessionId) return;
+              if (err && err.error === 'not-allowed') {
+                destroyActiveRecognition();
+                scEvaluated = true;
+                showToast('Hãy cho phép trang web dùng Micro trong cài đặt trình duyệt nhé!', 'warn');
+              } else if (err && err.error === 'audio-capture') {
+                destroyActiveRecognition();
+                scEvaluated = true;
+                showToast('Không tìm thấy Micro trên thiết bị này.', 'warn');
+              }
+            };
 
-          scRecognition.onend = () => {
-            clearScTimers();
-            setScListeningUI(false);
-            if (!scEvaluated) {
-              scEvaluated = true;
-              const allCandidates = [...scLatestAlternatives];
-              if (scLatestText && !allCandidates.includes(scLatestText)) allCandidates.unshift(scLatestText);
-              evaluatePronunciation(allCandidates);
-            }
-          };
+            rec.onend = () => {
+              if (mySessionId !== scSessionId) return;
+              finalizeSession(mySessionId);
+            };
 
-          scRecognition.start();
-        } catch (e) {
-          clearScTimers();
-          setScListeningUI(false);
-          showToast('Không thể bật Micro. Hãy kiểm tra quyền truy cập micro hoặc mở bằng Chrome/Safari.', 'warn');
-        }
+            rec.start();
+            // Mark listening in case browser fires onstart late
+            scStarting = false;
+            scListening = true;
+          } catch (e) {
+            destroyActiveRecognition();
+            showToast('Không thể bật Micro. Hãy đợi 1 giây rồi bấm lại nhé!', 'warn');
+          }
+        }, 140);
       });
 
       function currentAudioGlobalStop() {
