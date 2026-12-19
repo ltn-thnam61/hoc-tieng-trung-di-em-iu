@@ -208,7 +208,7 @@
             <span class="text-amber-200 font-zh-serif font-medium">慢慢来，会越来越好</span>
           </h1>
           <p class="text-sm text-stone-200 mt-2 max-w-lg leading-relaxed">
-            Lộ trình HSK 1–2 thiết kế riêng cho người Việt: có phát âm mẫu, âm Hán Việt dễ nhớ, ngữ pháp gọn nhẹ và chế độ dịu mắt buổi tối.
+            Lộ trình HSK 1–3 thiết kế riêng cho người Việt: có phát âm mẫu, âm Hán Việt dễ nhớ, ngữ pháp gọn nhẹ và chế độ dịu mắt buổi tối.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 mt-4">
             <button type="button" id="start-evening-btn" class="px-4 py-2.5 rounded-xl bg-seal hover:bg-seal-dark text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
@@ -316,11 +316,22 @@
               Ôn lại điều cũ để hiểu sâu điều mới. Học ngôn ngữ mỗi tối chỉ cần nhớ lại một chút hôm qua là đã tiến bộ rất nhiều.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EDE6D9] dark:border-night-border flex items-center justify-between text-xs">
-            <span class="text-ink-muted dark:text-night-muted">Tốc độ giọng đọc:</span>
-            <div class="inline-flex rounded-lg bg-paper dark:bg-night-bg p-0.5 border border-[#E5DDD0] dark:border-night-border">
-              <button type="button" data-rate="0.95" class="rate-btn px-2.5 py-1 rounded-md font-medium transition-colors">Bình thường</button>
-              <button type="button" data-rate="0.7" class="rate-btn px-2.5 py-1 rounded-md font-medium transition-colors">Chậm rõ</button>
+          <div class="mt-5 pt-4 border-t border-[#EDE6D9] dark:border-night-border space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-ink-muted dark:text-night-muted">Giọng đọc:</span>
+              <select id="voice-source-select" class="voice-source-select px-2.5 py-1 rounded-lg bg-paper dark:bg-night-bg border border-[#E5DDD0] dark:border-night-border text-xs font-medium focus:outline-none focus:border-jade">
+                <option value="youdao">Youdao (Tự nhiên, ấm)</option>
+                <option value="google">Google (Chuẩn, rõ nét)</option>
+                <option value="baidu">Baidu (Nữ nhẹ nhàng)</option>
+                <option value="system">Giọng có sẵn của máy</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-ink-muted dark:text-night-muted">Tốc độ đọc:</span>
+              <div class="inline-flex rounded-lg bg-paper dark:bg-night-bg p-0.5 border border-[#E5DDD0] dark:border-night-border">
+                <button type="button" data-rate="0.95" class="rate-btn px-2.5 py-1 rounded-md font-medium transition-colors">Bình thường</button>
+                <button type="button" data-rate="0.7" class="rate-btn px-2.5 py-1 rounded-md font-medium transition-colors">Chậm rõ</button>
+              </div>
             </div>
           </div>
         </div>
@@ -332,7 +343,7 @@
           <div class="w-10 h-10 rounded-xl bg-jade-light dark:bg-jade/20 text-jade dark:text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-5 h-5"></i>
           </div>
-          <div class="font-bold text-base">6 Chủ đề HSK 1–2</div>
+          <div class="font-bold text-base">10 Chủ đề HSK 1–3</div>
           <p class="text-xs text-ink-muted dark:text-night-muted mt-1 leading-relaxed">Từ vựng kèm Hán Việt, hội thoại thực tế ẩn/hiện Pinyin và ngữ pháp siêu dễ hiểu.</p>
         </button>
 
@@ -361,10 +372,76 @@
           <h1 class="text-2xl font-bold tracking-tight">Nền tảng Phát âm & Thanh điệu</h1>
           <p class="text-sm text-ink-muted dark:text-night-muted mt-1">Bấm vào từng ô để nghe giọng chuẩn. Phát âm chắc ngay từ đầu thì sau này học nhanh gấp đôi.</p>
         </div>
-        <div class="inline-flex items-center gap-2 text-xs bg-surface dark:bg-night-card border border-[#E5DDD0] dark:border-night-border rounded-xl px-3 py-2 self-start">
-          <span>Tốc độ đọc:</span>
-          <button type="button" data-rate="0.95" class="rate-btn px-2 py-0.5 rounded font-medium">1.0x</button>
-          <button type="button" data-rate="0.7" class="rate-btn px-2 py-0.5 rounded font-medium">0.7x</button>
+        <div class="flex flex-wrap items-center gap-2 self-start">
+          <div class="inline-flex items-center gap-1.5 text-xs bg-surface dark:bg-night-card border border-[#E5DDD0] dark:border-night-border rounded-xl px-3 py-1.5">
+            <span class="text-ink-muted dark:text-night-muted">Giọng:</span>
+            <select id="voice-source-select-pinyin" class="voice-source-select bg-transparent text-xs font-semibold focus:outline-none">
+              <option value="youdao">Youdao (Tự nhiên)</option>
+              <option value="google">Google (Rõ nét)</option>
+              <option value="baidu">Baidu (Nữ êm)</option>
+              <option value="system">Giọng máy</option>
+            </select>
+          </div>
+          <div class="inline-flex items-center gap-1.5 text-xs bg-surface dark:bg-night-card border border-[#E5DDD0] dark:border-night-border rounded-xl px-3 py-1.5">
+            <span>Tốc độ:</span>
+            <button type="button" data-rate="0.95" class="rate-btn px-2 py-0.5 rounded font-medium">1.0x</button>
+            <button type="button" data-rate="0.7" class="rate-btn px-2 py-0.5 rounded font-medium">0.7x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pronunciation Checker (Web Speech API zh-CN) -->
+      <div class="bg-surface dark:bg-night-card rounded-3xl p-5 sm:p-6 border border-[#EBE4D8] dark:border-night-border shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-seal mb-1">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i> Luyện nói trực tiếp
+            </div>
+            <h2 class="text-lg font-bold">Kiểm tra phát âm qua Micro</h2>
+            <p class="text-xs text-ink-muted dark:text-night-muted mt-0.5">Nghe mẫu rồi bấm micro đọc theo, web sẽ chấm điểm từng chữ một (khuyên dùng Chrome / Safari).</p>
+          </div>
+          <select id="speech-check-level" class="px-3 py-1.5 rounded-xl bg-paper dark:bg-night-bg border border-[#E5DDD0] dark:border-night-border text-xs font-semibold focus:outline-none focus:border-jade self-start sm:self-center">
+            <option value="hsk3">Câu & từ HSK 3</option>
+            <option value="hsk12">Câu & từ HSK 1–2</option>
+            <option value="all">Tất cả 80 từ</option>
+          </select>
+        </div>
+
+        <div class="p-5 sm:p-6 rounded-2xl bg-paper/80 dark:bg-night-bg/70 border border-[#EDE6D9] dark:border-night-border text-center space-y-2">
+          <div id="sc-hanzi" class="font-zh text-3xl sm:text-4xl font-semibold text-ink dark:text-night-ink tracking-wide">努力学习</div>
+          <div id="sc-pinyin" class="text-sm font-medium text-jade dark:text-emerald-400">nǔ lì xué xí</div>
+          <div id="sc-meaning" class="text-xs text-ink-muted dark:text-night-muted">Học tập chăm chỉ</div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-3">
+            <button type="button" id="sc-listen-btn" class="px-4 py-2.5 rounded-xl bg-surface dark:bg-night-card border border-[#E5DDD0] dark:border-night-border hover:border-jade text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="volume-2" class="w-4 h-4 text-jade dark:text-emerald-400"></i> Nghe mẫu
+            </button>
+            <button type="button" id="sc-record-btn" class="px-5 py-2.5 rounded-xl bg-seal hover:bg-seal-dark text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition-all">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span id="sc-record-label">Bấm để đọc theo</span>
+            </button>
+            <button type="button" id="sc-next-btn" class="px-4 py-2.5 rounded-xl bg-jade-light dark:bg-jade/20 text-jade dark:text-emerald-300 hover:bg-jade hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              Đổi câu khác <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom sentence input -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="sc-custom-input" placeholder="Hoặc tự nhập chữ Hán bạn muốn kiểm tra (VD: 谢谢你一直关心我)" class="flex-1 px-3.5 py-2 rounded-xl bg-paper dark:bg-night-bg border border-[#E5DDD0] dark:border-night-border text-sm font-zh focus:outline-none focus:border-jade">
+          <button type="button" id="sc-use-custom-btn" class="px-4 py-2 rounded-xl border border-jade text-jade dark:text-emerald-300 hover:bg-jade hover:text-white text-xs font-semibold transition-colors shrink-0">Dùng câu này</button>
+        </div>
+
+        <!-- Result Box -->
+        <div id="sc-result" class="hidden rounded-2xl p-4 border bg-paper/70 dark:bg-night-bg/60 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="sc-score-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-jade text-white">100%</span>
+              <span id="sc-feedback-text" class="text-sm font-semibold">Phát âm chuẩn quá luôn!</span>
+            </div>
+            <span class="text-[11px] text-ink-muted dark:text-night-muted">Máy nghe được: <strong id="sc-heard-text" class="font-zh text-ink dark:text-night-ink">...</strong></span>
+          </div>
+          <div class="text-xs text-ink-muted dark:text-night-muted">So sánh từng chữ:</div>
+          <div id="sc-char-diff" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
@@ -394,7 +471,7 @@
     <section id="view-lessons" class="view-section hidden space-y-6 animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Bài học theo chủ đề (HSK 1–2)</h1>
+          <h1 class="text-2xl font-bold tracking-tight">Bài học theo chủ đề (HSK 1–3)</h1>
           <p class="text-sm text-ink-muted dark:text-night-muted mt-1">Chọn một chủ đề bên dưới để học từ vựng, đọc hội thoại và nắm ngữ pháp cốt lõi.</p>
         </div>
         <button type="button" id="lesson-add-word-btn" class="px-3.5 py-2 rounded-xl bg-jade hover:bg-jade-dark text-white text-xs font-semibold transition-colors flex items-center gap-1.5 self-start shrink-0">
@@ -403,8 +480,15 @@
         </button>
       </div>
 
+      <!-- Level Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-hsk-filter="all" class="hsk-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors">Tất cả (10 bài)</button>
+        <button type="button" data-hsk-filter="hsk3" class="hsk-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors">HSK 3 · Đang học (4 bài)</button>
+        <button type="button" data-hsk-filter="hsk12" class="hsk-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors">HSK 1–2 · Ôn nền (6 bài)</button>
+      </div>
+
       <!-- Lesson Picker Pills -->
-      <div id="lesson-selector" class="flex lg:grid lg:grid-cols-6 gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 snap-x"></div>
+      <div id="lesson-selector" class="flex lg:grid lg:grid-cols-5 gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 snap-x"></div>
 
       <!-- Selected Lesson Card -->
       <div id="lesson-detail" class="bg-surface dark:bg-night-card rounded-3xl border border-[#EBE4D8] dark:border-night-border shadow-sm overflow-hidden">
@@ -1125,6 +1209,177 @@
           }
         ]
       }
+,
+      {
+        id: 'hsk3_work',
+        level: 'HSK 3',
+        title: 'Công việc & Mục tiêu',
+        zhTitle: '工作与目标',
+        shortTitle: 'Công việc',
+        desc: 'Từ vựng và mẫu câu HSK 3 để nói về dự định, quyết định và sự cố gắng mỗi ngày.',
+        words: [
+          { id: 'w49', hanzi: '决定', pinyin: 'jué dìng', hanviet: 'Quyết định', pos: 'Động/Danh từ', meaning: 'Quyết định', exZh: '我决定每天晚上复习半小时汉语。', exPy: 'Wǒ juédìng měitiān wǎnshang fùxí bàn xiǎoshí Hànyǔ.', exVi: 'Mình quyết định mỗi tối ôn tiếng Trung nửa tiếng.' },
+          { id: 'w50', hanzi: '选择', pinyin: 'xuǎn zé', hanviet: 'Tuyển trạch', pos: 'Động/Danh từ', meaning: 'Lựa chọn', exZh: '这是一个很好的选择。', exPy: 'Zhè shì yí gè hěn hǎo de xuǎnzé.', exVi: 'Đây là một lựa chọn rất tốt.' },
+          { id: 'w51', hanzi: '解决', pinyin: 'jiě jué', hanviet: 'Giải quyết', pos: 'Động từ', meaning: 'Giải quyết', exZh: '别担心，我们会一起解决这个问题。', exPy: 'Bié dānxīn, wǒmen huì yìqǐ jiějué zhège wèntí.', exVi: 'Đừng lo, chúng ta sẽ cùng nhau giải quyết vấn đề này.' },
+          { id: 'w52', hanzi: '努力', pinyin: 'nǔ lì', hanviet: 'Nỗ lực', pos: 'Tính/Động từ', meaning: 'Chăm chỉ, nỗ lực', exZh: '只要你努力，就一定能成功。', exPy: 'Zhǐyào nǐ nǔlì, jiù yídìng néng chénggōng.', exVi: 'Chỉ cần em nỗ lực thì nhất định sẽ thành công.' },
+          { id: 'w53', hanzi: '经验', pinyin: 'jīng yàn', hanviet: 'Kinh nghiệm', pos: 'Danh từ', meaning: 'Kinh nghiệm', exZh: '他在工作方面有很多经验。', exPy: 'Tā zài gōngzuò fāngmiàn yǒu hěn duō jīngyàn.', exVi: 'Anh ấy có rất nhiều kinh nghiệm trong công việc.' },
+          { id: 'w54', hanzi: '机会', pinyin: 'jī huì', hanviet: 'Cơ hội', pos: 'Danh từ', meaning: 'Cơ hội', exZh: '有机会我们一起去中国旅游吧。', exPy: 'Yǒu jīhuì wǒmen yìqǐ qù Zhōngguó lǚyóu ba.', exVi: 'Có cơ hội tụi mình cùng đi du lịch Trung Quốc nhé.' },
+          { id: 'w55', hanzi: '完成', pinyin: 'wán chéng', hanviet: 'Hoàn thành', pos: 'Động từ', meaning: 'Hoàn thành', exZh: '我已经完成了今天的任务。', exPy: 'Wǒ yǐjīng wánchéng le jīntiān de rènwu.', exVi: 'Mình đã hoàn thành xong nhiệm vụ hôm nay rồi.' },
+          { id: 'w56', hanzi: '提高', pinyin: 'tí gāo', hanviet: 'Đề cao', pos: 'Động từ', meaning: 'Nâng cao, cải thiện', exZh: '每天听中文可以提高口语水平。', exPy: 'Měitiān tīng Zhōngwén kěyǐ tígāo kǒuyǔ shuǐpíng.', exVi: 'Mỗi ngày nghe tiếng Trung có thể nâng cao kỹ năng nói.' }
+        ],
+        dialogue: [
+          { spk: 'A', zh: '你最近怎么那么努力学习汉语？', py: 'Nǐ zuìjìn zěnme nàme nǔlì xuéxí Hànyǔ?', vi: 'Dạo này sao em chăm học tiếng Trung thế?' },
+          { spk: 'B', zh: '因为我决定明年考HSK三级，想提高自己的能力。', py: 'Yīnwèi wǒ juédìng míngnián kǎo HSK sānjí, xiǎng tígāo zìjǐ de nénglì.', vi: 'Vì em quyết định năm sau thi HSK 3, muốn nâng cao năng lực của mình.' },
+          { spk: 'A', zh: '真棒！如果有机会，我也陪你一起练习口语。', py: 'Zhēn bàng! Rúguǒ yǒu jīhuì, wǒ yě péi nǐ yìqǐ liànxí kǒuyǔ.', vi: 'Giỏi quá! Có dịp anh cũng sẽ đồng hành luyện nói cùng em.' },
+          { spk: 'B', zh: '好呀，有你帮忙，肯定能完成目标！', py: 'Hǎo ya, yǒu nǐ bāngmáng, kěndìng néng wánchéng mùbiāo!', vi: 'Dạ, có anh giúp thì chắc chắn hoàn thành mục tiêu rồi!' }
+        ],
+        grammar: [
+          {
+            title: '1. Cấu trúc "只要...就..." (Chỉ cần... thì...)',
+            formula: '只要 + Điều kiện, 主语 + 就 + Kết quả',
+            desc: 'Mẫu câu kinh điển của HSK 3, nhấn mạnh chỉ cần đáp ứng một điều kiện là chắc chắn đạt kết quả.',
+            examples: [
+              { zh: '只要坚持，就能学会。', py: 'Zhǐyào jiānchí, jiù néng xuéhuì.', vi: 'Chỉ cần kiên trì là sẽ học được.' },
+              { zh: '只要你开心，我就开心。', py: 'Zhǐyào nǐ kāixīn, wǒ jiù kāixīn.', vi: 'Chỉ cần em vui là anh vui rồi.' }
+            ]
+          },
+          {
+            title: '2. Câu chữ "把" (Nhấn mạnh xử lý sự vật)',
+            formula: 'Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần khác',
+            desc: 'Dùng khi muốn nhấn mạnh tác động làm thay đổi vị trí hoặc trạng thái của một vật/việc cụ thể.',
+            examples: [
+              { zh: '请把这个问题解决一下。', py: 'Qǐng bǎ zhège wèntí jiějué yíxià.', vi: 'Vui lòng giải quyết vấn đề này một chút.' },
+              { zh: '我把作业完成了。', py: 'Wǒ bǎ zuòyè wánchéng le.', vi: 'Mình đã làm xong bài tập rồi.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hsk3_travel',
+        level: 'HSK 3',
+        title: 'Du lịch & Khám phá',
+        zhTitle: '旅游与文化',
+        shortTitle: 'Du lịch',
+        desc: 'Kể về chuyến đi, phong cảnh, chụp ảnh và văn hóa bằng tiếng Trung tự nhiên.',
+        words: [
+          { id: 'w57', hanzi: '地图', pinyin: 'dì tú', hanviet: 'Địa đồ', pos: 'Danh từ', meaning: 'Bản đồ', exZh: '我们用手机地图找路吧。', exPy: 'Wǒmen yòng shǒujī dìtú zhǎo lù ba.', exVi: 'Chúng ta dùng bản đồ điện thoại tìm đường nhé.' },
+          { id: 'w58', hanzi: '照片', pinyin: 'zhào piàn', hanviet: 'Chiếu phiến', pos: 'Danh từ', meaning: 'Bức ảnh', exZh: '这张照片拍得特别好看！', exPy: 'Zhè zhāng zhàopiàn pāi de tèbié hǎokàn!', exVi: 'Tấm ảnh này chụp đẹp xuất sắc luôn!' },
+          { id: 'w59', hanzi: '风景', pinyin: 'fēng jǐng', hanviet: 'Phong cảnh', pos: 'Danh từ', meaning: 'Phong cảnh', exZh: '这里的风景非常美。', exPy: 'Zhèlǐ de fēngjǐng fēicháng měi.', exVi: 'Phong cảnh ở đây đẹp lắm.' },
+          { id: 'w60', hanzi: '文化', pinyin: 'wén huà', hanviet: 'Văn hóa', pos: 'Danh từ', meaning: 'Văn hóa', exZh: '我对中国文化很感兴趣。', exPy: 'Wǒ duì Zhōngguó wénhuà hěn gǎn xìngqù.', exVi: 'Mình rất hứng thú với văn hóa Trung Quốc.' },
+          { id: 'w61', hanzi: '环境', pinyin: 'huán jìng', hanviet: 'Hoàn cảnh', pos: 'Danh từ', meaning: 'Môi trường, không gian', exZh: '这家咖啡馆的环境很安静。', exPy: 'Zhè jiā kāfēiguǎn de huánjìng hěn ānjìng.', exVi: 'Không gian quán cà phê này rất yên tĩnh.' },
+          { id: 'w62', hanzi: '舒服', pinyin: 'shū fu', hanviet: 'Thư phục', pos: 'Tính từ', meaning: 'Thoải mái, dễ chịu', exZh: '今天的天气非常舒服。', exPy: 'Jīntiān de tiānqì fēicháng shūfu.', exVi: 'Thời tiết hôm nay rất dễ chịu.' },
+          { id: 'w63', hanzi: '出发', pinyin: 'chū fā', hanviet: 'Xuất phát', pos: 'Động từ', meaning: 'Khởi hành, xuất phát', exZh: '我们明天早上八点出发。', exPy: 'Wǒmen míngtiān zǎoshang bā diǎn chūfā.', exVi: 'Tụi mình 8 giờ sáng mai khởi hành.' },
+          { id: 'w64', hanzi: '行李箱', pinyin: 'xíng li xiāng', hanviet: 'Hành lý tương', pos: 'Danh từ', meaning: 'Vali hành lý', exZh: '我把衣服放进行李箱了。', exPy: 'Wǒ bǎ yīfu fàng jìn xínglixiāng le.', exVi: 'Em đã xếp quần áo vào vali rồi.' }
+        ],
+        dialogue: [
+          { spk: 'A', zh: '周末我们去旅游，行李箱准备好了吗？', py: 'Zhōumò wǒmen qù lǚyóu, xínglixiāng zhǔnbèi hǎo le ma?', vi: 'Cuối tuần mình đi du lịch, vali chuẩn bị xong chưa?' },
+          { spk: 'B', zh: '准备好了！听说那里的风景特别美，环境也很舒服。', py: 'Zhǔnbèi hǎo le! Tīngshuō nàlǐ de fēngjǐng tèbié měi, huánjìng yě hěn shūfu.', vi: 'Xong rồi ạ! Nghe nói phong cảnh ở đó đẹp lắm, không khí cũng dễ chịu nữa.' },
+          { spk: 'A', zh: '那我们一边看风景，一边拍很多照片吧。', py: 'Nà wǒmen yìbiān kàn fēngjǐng, yìbiān pāi hěn duō zhàopiàn ba.', vi: 'Vậy tụi mình vừa ngắm cảnh vừa chụp thật nhiều ảnh nhé.' },
+          { spk: 'B', zh: '太期待了，明天早点出发！', py: 'Tài qīdài le, míngtiān zǎodiǎn chūfā!', vi: 'Háo hức quá đi, mai xuất phát sớm nha!' }
+        ],
+        grammar: [
+          {
+            title: '1. Cấu trúc "一边...一边..." (Vừa... vừa...)',
+            formula: '一边 + Động từ 1，一边 + Động từ 2',
+            desc: 'Diễn tả hai hành động diễn ra đồng thời cùng một lúc.',
+            examples: [
+              { zh: '我喜欢一边喝茶，一边看书。', py: 'Wǒ xǐhuan yìbiān hē chá, yìbiān kàn shū.', vi: 'Mình thích vừa uống trà vừa đọc sách.' }
+            ]
+          },
+          {
+            title: '2. "对...感兴趣" (Hứng thú với...)',
+            formula: 'Chủ ngữ + 对 + Danh từ + 感兴趣',
+            desc: 'Mẫu câu rất ghi điểm trong bài thi nói và viết HSK 3.',
+            examples: [
+              { zh: '我对旅游很感兴趣。', py: 'Wǒ duì lǚyóu hěn gǎn xìngqù.', vi: 'Mình rất thích du lịch.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hsk3_health',
+        level: 'HSK 3',
+        title: 'Thói quen & Sức khỏe',
+        zhTitle: '习惯与健康',
+        shortTitle: 'Sức khỏe',
+        desc: 'Quan tâm, nhắc nhở nhau giữ sức khỏe và xây dựng thói quen tốt mỗi tối.',
+        words: [
+          { id: 'w65', hanzi: '习惯', pinyin: 'xí guàn', hanviet: 'Tập quán', pos: 'Danh/Động từ', meaning: 'Thói quen / Quen với', exZh: '我已经习惯早睡早起了。', exPy: 'Wǒ yǐjīng xíguàn zǎoshuì zǎoqǐ le.', exVi: 'Mình đã quen ngủ sớm dậy sớm rồi.' },
+          { id: 'w66', hanzi: '锻炼', pinyin: 'duàn liàn', hanviet: 'Đoán luyện', pos: 'Động từ', meaning: 'Rèn luyện, tập thể dục', exZh: '锻炼身体非常重要。', exPy: 'Duànliàn shēntǐ fēicháng zhòngyào.', exVi: 'Tập thể dục rèn luyện cơ thể rất quan trọng.' },
+          { id: 'w67', hanzi: '健康', pinyin: 'jiàn kāng', hanviet: 'Kiện khang', pos: 'Tính/Danh từ', meaning: 'Khỏe mạnh, sức khỏe', exZh: '希望你每天都健康快乐。', exPy: 'Xīwàng nǐ měitiān dōu jiànkāng kuàilè.', exVi: 'Mong em mỗi ngày đều khỏe mạnh và vui vẻ.' },
+          { id: 'w68', hanzi: '注意', pinyin: 'zhù yì', hanviet: 'Chú ý', pos: 'Động từ', meaning: 'Chú ý, giữ gìn', exZh: '天气变冷了，要注意身体。', exPy: 'Tiānqì biàn lěng le, yào zhùyì shēntǐ.', exVi: 'Trời trở lạnh rồi, nhớ chú ý giữ sức khỏe nhé.' },
+          { id: 'w69', hanzi: '发烧', pinyin: 'fā shāo', hanviet: 'Phát thiêu', pos: 'Động từ', meaning: 'Bị sốt', exZh: '他昨天晚上发烧了。', exPy: 'Tā zuótiān wǎnshang fāshāo le.', exVi: 'Tối qua anh ấy bị sốt rồi.' },
+          { id: 'w70', hanzi: '感冒', pinyin: 'gǎn mào', hanviet: 'Cảm mạo', pos: 'Động/Danh từ', meaning: 'Bị cảm lạnh', exZh: '多喝热水，别感冒了。', exPy: 'Duō hē rè shuǐ, bié gǎnmào le.', exVi: 'Uống nhiều nước ấm vào, đừng để cảm lạnh nha.' },
+          { id: 'w71', hanzi: '影响', pinyin: 'yǐng xiǎng', hanviet: 'Ảnh hưởng', pos: 'Động/Danh từ', meaning: 'Ảnh hưởng', exZh: '熬夜会影响身体健康。', exPy: 'Áoyè huì yǐngxiǎng shēntǐ jiànkāng.', exVi: 'Thức khuya sẽ ảnh hưởng đến sức khỏe.' },
+          { id: 'w72', hanzi: '坚持', pinyin: 'jiān chí', hanviet: 'Kiên trì', pos: 'Động từ', meaning: 'Kiên trì', exZh: '坚持每天学习，你越来越棒！', exPy: 'Jiānchí měitiān xuéxí, nǐ yuè lái yuè bàng!', exVi: 'Kiên trì học mỗi ngày, em càng lúc càng giỏi!' }
+        ],
+        dialogue: [
+          { spk: 'A', zh: '你最近熬夜太多了，会影响健康的。', py: 'Nǐ zuìjìn áoyè tài duō le, huì yǐngxiǎng jiànkāng de.', vi: 'Dạo này em thức khuya nhiều quá, sẽ ảnh hưởng sức khỏe đấy.' },
+          { spk: 'B', zh: '知道啦！除了早点睡以外，我还要坚持锻炼身体。', py: 'Zhīdào la! Chúle zǎodiǎn shuì yǐwài, wǒ hái yào jiānchí duànliàn shēntǐ.', vi: 'Em biết rồi! Ngoài ngủ sớm ra, em còn sẽ kiên trì tập thể dục nữa.' },
+          { spk: 'A', zh: '真乖，最近天气冷，记得注意别感冒。', py: 'Zhēn guāi, zuìjìn tiānqì lěng, jìde zhùyì bié gǎnmào.', vi: 'Ngoan lắm, dạo này trời lạnh, nhớ chú ý đừng để cảm lạnh nhé.' },
+          { spk: 'B', zh: '嗯，我会养成好习惯的！', py: 'Ng, wǒ huì yǎngchéng hǎo xíguàn de!', vi: 'Ừm, em sẽ rèn thói quen tốt mà!' }
+        ],
+        grammar: [
+          {
+            title: '1. "越来越..." (Càng ngày càng...)',
+            formula: 'Chủ ngữ + 越来越 + Tính từ / Động từ tâm lý',
+            desc: 'Chỉ sự thay đổi tăng dần theo thời gian. Rất hợp để khen ngợi!',
+            examples: [
+              { zh: '你的汉语越来越好了。', py: 'Nǐ de Hànyǔ yuè lái yuè hǎo le.', vi: 'Tiếng Trung của em càng lúc càng giỏi rồi.' }
+            ]
+          },
+          {
+            title: '2. "除了...以外，还..." (Ngoài... ra, còn...)',
+            formula: '除了 + A + 以外，主语 + 还/也 + B',
+            desc: 'Giúp câu văn mạch lạc, tự nhiên hơn hẳn khi trình bày ý bổ sung.',
+            examples: [
+              { zh: '除了喝茶以外，我还喜欢喝咖啡。', py: 'Chúle hē chá yǐwài, wǒ hái xǐhuan hē kāfēi.', vi: 'Ngoài uống trà ra, mình còn thích uống cà phê.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hsk3_feelings',
+        level: 'HSK 3',
+        title: 'Cảm xúc & Quan hệ',
+        zhTitle: '情感与交流',
+        shortTitle: 'Cảm xúc',
+        desc: 'Những từ HSK 3 tinh tế để thể hiện sự quan tâm, tin tưởng và thấu hiểu.',
+        words: [
+          { id: 'w73', hanzi: '关心', pinyin: 'guān xīn', hanviet: 'Quan tâm', pos: 'Động từ', meaning: 'Quan tâm', exZh: '谢谢你一直这么关心我。', exPy: 'Xièxie nǐ yìzhí zhème guānxīn wǒ.', exVi: 'Cảm ơn anh/em luôn quan tâm đến em/anh như vậy.' },
+          { id: 'w74', hanzi: '相信', pinyin: 'xiāng xìn', hanviet: 'Tương tín', pos: 'Động từ', meaning: 'Tin tưởng', exZh: '我相信你一定能做到。', exPy: 'Wǒ xiāngxìn nǐ yídìng néng zuòdào.', exVi: 'Mình tin là bạn nhất định làm được.' },
+          { id: 'w75', hanzi: '了解', pinyin: 'liǎo jiě', hanviet: 'Liễu giải', pos: 'Động từ', meaning: 'Hiểu rõ, tìm hiểu', exZh: '你真的很了解我。', exPy: 'Nǐ zhēn de hěn liǎojiě wǒ.', exVi: 'Anh/Em thật sự rất hiểu em/anh.' },
+          { id: 'w76', hanzi: '愿意', pinyin: 'yuàn yì', hanviet: 'Nguyện ý', pos: 'Động từ', meaning: 'Sẵn lòng, đồng ý', exZh: '我愿意每天陪你学习。', exPy: 'Wǒ yuànyì měitiān péi nǐ xuéxí.', exVi: 'Anh sẵn lòng mỗi tối đồng hành học cùng em.' },
+          { id: 'w77', hanzi: '担心', pinyin: 'dān xīn', hanviet: 'Đam tâm', pos: 'Động từ', meaning: 'Lo lắng', exZh: '别担心，一切都会好起来的。', exPy: 'Bié dānxīn, yíqiè dōu huì hǎo qǐlái de.', exVi: 'Đừng lo nhé, mọi chuyện rồi sẽ ổn cả thôi.' },
+          { id: 'w78', hanzi: '特别', pinyin: 'tè bié', hanviet: 'Đặc biệt', pos: 'Phó/Tính từ', meaning: 'Đặc biệt / Rất', exZh: '今天和你聊天我特别开心。', exPy: 'Jīntiān hé nǐ liáotiān wǒ tèbié kāixīn.', exVi: 'Hôm nay trò chuyện với em anh vui lắm.' },
+          { id: 'w79', hanzi: '认真', pinyin: 'rèn zhēn', hanviet: 'Nhận chân', pos: 'Tính từ', meaning: 'Nghiêm túc, chăm chú', exZh: '她学习的时候非常认真。', exPy: 'Tā xuéxí de shíhou fēicháng rènzhēn.', exVi: 'Lúc học cô ấy vô cùng chăm chú.' },
+          { id: 'w80', hanzi: '一直', pinyin: 'yì zhí', hanviet: 'Nhất trực', pos: 'Phó từ', meaning: 'Luôn luôn, suốt', exZh: '我会一直支持你的。', exPy: 'Wǒ huì yìzhí zhīchí nǐ de.', exVi: 'Mình sẽ luôn luôn ủng hộ bạn.' }
+        ],
+        dialogue: [
+          { spk: 'A', zh: '快考试了，我有点担心自己考不好。', py: 'Kuài kǎoshì le, wǒ yǒudiǎn dānxīn zìjǐ kǎo bu hǎo.', vi: 'Sắp thi rồi, em hơi lo mình thi không tốt.' },
+          { spk: 'B', zh: '虽然有点难，但是你一直那么认真，我相信你！', py: 'Suīrán yǒudiǎn nán, dànshì nǐ yìzhí nàme rènzhēn, wǒ xiāngxìn nǐ!', vi: 'Tuy hơi khó nhưng em luôn chăm chỉ thế mà, anh tin em!' },
+          { spk: 'A', zh: '谢谢你这么了解我、关心我。', py: 'Xièxie nǐ zhème liǎojiě wǒ, guānxīn wǒ.', vi: 'Cảm ơn anh đã luôn hiểu và quan tâm em đến thế.' },
+          { spk: 'B', zh: '因为我特别愿意一直陪着你呀。', py: 'Yīnwèi wǒ tèbié yuànyì yìzhí péizhe nǐ ya.', vi: 'Vì anh rất muốn luôn ở bên cạnh em mà.' }
+        ],
+        grammar: [
+          {
+            title: '1. "虽然...但是..." (Tuy nhiên / Mặc dù... nhưng...)',
+            formula: '虽然 + Vế 1，但是 + Vế 2',
+            desc: 'Trong tiếng Trung bắt buộc phải giữ cả 虽然 và 但是 khi nói câu đối lập rõ ràng.',
+            examples: [
+              { zh: '虽然很累，但是我很开心。', py: 'Suīrán hěn lèi, dànshì wǒ hěn kāixīn.', vi: 'Tuy rất mệt nhưng mình rất vui.' }
+            ]
+          },
+          {
+            title: '2. Phó từ "一直" (Luôn luôn / Suốt từ trước tới giờ)',
+            formula: 'Chủ ngữ + 一直 + Động từ / Tính từ',
+            desc: 'Nhấn mạnh hành động hoặc trạng thái duy trì liên tục không đổi.',
+            examples: [
+              { zh: '我一直在等你。', py: 'Wǒ yìzhí zài děng nǐ.', vi: 'Anh vẫn luôn đợi em.' }
+            ]
+          }
+        ]
+      }
     ];
 
     const RADICALS = [
@@ -1160,6 +1415,7 @@
     const defaultState = {
       darkMode: false,
       speechRate: 0.95,
+      voiceSource: 'youdao',
       xp: 0,
       streak: 0,
       lastStudyDate: null,
@@ -1200,7 +1456,8 @@
     let state = loadState();
     let activeView = 'home';
     let activePinyinTab = 'initials';
-    let activeLessonId = LESSONS[0].id;
+    let activeLessonId = 'hsk3_work';
+    let activeHskFilter = 'all';
     let activeLessonTab = 'vocab';
     let showDialoguePinyin = true;
     let showDialogueVi = true;
@@ -1281,24 +1538,15 @@
       }, 2800);
     }
 
-    let ttsVoicesReady = false;
-    if ('speechSynthesis' in window) {
-      const preloadVoices = () => {
-        try {
-          const vs = window.speechSynthesis.getVoices();
-          if (vs && vs.length > 0) ttsVoicesReady = true;
-        } catch (e) {}
-      };
-      preloadVoices();
-      if (typeof window.speechSynthesis.addEventListener === 'function') {
-        window.speechSynthesis.addEventListener('voiceschanged', preloadVoices);
-      }
-    }
-
     function getChineseVoice() {
       try {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
+        const preferred = ['xiaoxiao', 'yunxi', 'xiaoyi', 'ting-ting', 'tingting', 'meijia', 'google 普通话', 'sin-ji', 'yaoyao'];
+        for (const key of preferred) {
+          const match = voices.find(v => v.name && v.name.toLowerCase().includes(key));
+          if (match) return match;
+        }
         return voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('zh-cn'))
           || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'))
           || null;
@@ -1336,6 +1584,19 @@
       }
     }
 
+    function buildTtsOrder(cleanText) {
+      const encoded = encodeURIComponent(cleanText);
+      const map = {
+        youdao: `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`,
+        google: `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`,
+        baidu: `https://fanyi.baidu.com/gettts?lan=zh&text=${encoded}&spd=${(state.speechRate || 0.95) < 0.8 ? 3 : 5}&source=web`
+      };
+      const choice = state.voiceSource || 'youdao';
+      if (choice === 'google') return [map.google, map.youdao, map.baidu];
+      if (choice === 'baidu') return [map.baidu, map.youdao, map.google];
+      return [map.youdao, map.google, map.baidu];
+    }
+
     function speakZh(text) {
       const cleanText = String(text || '').trim();
       if (!cleanText) return;
@@ -1346,32 +1607,21 @@
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
 
-      // If browser already has a native Chinese voice (iOS Safari, macOS, Windows w/ zh pack, most Android),
-      // speak synchronously inside the tap/click event so mobile autoplay policy never blocks it.
-      const nativeZhVoice = getChineseVoice();
-      if (nativeZhVoice) {
-        speakWithSynthesis(cleanText, () => playOnlineTts(audio, cleanText, 0));
+      if (state.voiceSource === 'system') {
+        speakWithSynthesis(cleanText, () => playOnlineTts(audio, buildTtsOrder(cleanText), cleanText, 0));
         return;
       }
 
-      // Otherwise play crisp Mandarin MP3 directly (fixed Youdao le=zh + Google TTS with no-referrer)
-      playOnlineTts(audio, cleanText, 0);
+      playOnlineTts(audio, buildTtsOrder(cleanText), cleanText, 0);
     }
 
-    function playOnlineTts(audio, cleanText, idx) {
-      const encoded = encodeURIComponent(cleanText);
-      const sources = [
-        `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`,
-        `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`,
-        `https://dict.youdao.com/dictvoice?audio=${encoded}&type=0`
-      ];
-
+    function playOnlineTts(audio, sources, cleanText, idx) {
       if (idx >= sources.length) {
         const ok = speakWithSynthesis(cleanText, () => {
-          showToast('Chưa phát được tiếng. Hãy kiểm tra âm lượng máy hoặc chế độ im lặng nhé!', 'warn');
+          showToast('Chưa phát được tiếng. Kiểm tra âm lượng máy hoặc đổi mục "Giọng đọc" nhé!', 'warn');
         });
         if (!ok) {
-          showToast('Trình duyệt đang chặn âm thanh hoặc chưa hỗ trợ giọng tiếng Trung.', 'warn');
+          showToast('Trình duyệt đang chặn âm thanh. Hãy thử đổi giọng đọc sang "Giọng máy".', 'warn');
         }
         return;
       }
@@ -1382,7 +1632,7 @@
         settled = true;
         audio.onerror = null;
         audio.onloadedmetadata = null;
-        playOnlineTts(audio, cleanText, idx + 1);
+        playOnlineTts(audio, sources, cleanText, idx + 1);
       };
 
       audio.onerror = fail;
@@ -1460,7 +1710,7 @@
       document.getElementById('mobile-nav').classList.add('hidden');
 
       if (viewName === 'home') { renderHomeStats(); renderRoutineSteps(); renderQuote(); }
-      if (viewName === 'pinyin') { renderTones(); renderPinyinTable(); }
+      if (viewName === 'pinyin') { initSpeechChecker(); renderTones(); renderPinyinTable(); }
       if (viewName === 'lessons') { renderLessonSelector(); renderLessonDetail(); }
       if (viewName === 'flashcards') { initFlashcardFilters(); rebuildFlashcards(); }
       if (viewName === 'quiz') { initQuizSelect(); renderQuizModeBtns(); }
@@ -1539,6 +1789,9 @@
       document.getElementById('stat-steps-done').textContent = doneSteps;
       document.getElementById('stat-steps-bar').style.width = `${Math.round((doneSteps / 3) * 100)}%`;
 
+      document.querySelectorAll('.voice-source-select').forEach(sel => {
+        sel.value = state.voiceSource || 'youdao';
+      });
       document.querySelectorAll('.rate-btn').forEach(b => {
         const isActive = Math.abs(parseFloat(b.dataset.rate) - state.speechRate) < 0.05;
         b.className = isActive
@@ -1649,8 +1902,23 @@
 
     // ===================== LESSONS RENDER =====================
     function renderLessonSelector() {
+      document.querySelectorAll('.hsk-filter-btn').forEach(b => {
+        const active = b.dataset.hskFilter === activeHskFilter;
+        b.className = active
+          ? 'hsk-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-jade bg-jade text-white transition-colors'
+          : 'hsk-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#E5DDD0] dark:border-night-border bg-surface dark:bg-night-card text-ink-muted dark:text-night-muted hover:border-jade transition-colors';
+      });
       const container = document.getElementById('lesson-selector');
-      container.innerHTML = LESSONS.map((l, idx) => {
+      const filtered = LESSONS.filter(l => {
+        if (activeHskFilter === 'hsk3') return l.level === 'HSK 3';
+        if (activeHskFilter === 'hsk12') return l.level !== 'HSK 3';
+        return true;
+      });
+      if (!filtered.some(l => l.id === activeLessonId) && filtered.length) {
+        activeLessonId = filtered[0].id;
+      }
+      container.innerHTML = filtered.map(l => {
+        const idx = LESSONS.findIndex(x => x.id === l.id);
         const active = l.id === activeLessonId;
         const lWords = getLessonWords(l.id);
         const done = lWords.filter(w => state.masteredIds.includes(w.id)).length;
@@ -1820,7 +2088,7 @@
     function initFlashcardFilters() {
       const sel = document.getElementById('fc-lesson-filter');
       const currentVal = sel.value || 'all';
-      sel.innerHTML = `<option value="all">Tất cả 6 chủ đề</option>` +
+      sel.innerHTML = `<option value="all">Tất cả 10 chủ đề</option>` +
         LESSONS.map(l => `<option value="${l.id}">${l.shortTitle} (${l.zhTitle})</option>`).join('');
       sel.value = currentVal;
     }
@@ -1884,7 +2152,7 @@
     function initQuizSelect() {
       const sel = document.getElementById('quiz-lesson-select');
       const prev = sel.value || 'all';
-      sel.innerHTML = `<option value="all">Tổng hợp tất cả 6 chủ đề</option>` +
+      sel.innerHTML = `<option value="all">Tổng hợp tất cả 10 chủ đề</option>` +
         LESSONS.map(l => `<option value="${l.id}">${l.title} (${l.zhTitle})</option>`).join('');
       sel.value = prev;
     }
@@ -2344,6 +2612,14 @@
         const pTab = e.target.closest('.pinyin-tab-btn');
         if (pTab) { activePinyinTab = pTab.dataset.pinyinTab; renderPinyinTable(); return; }
 
+        const hskBtn = e.target.closest('[data-hsk-filter]');
+        if (hskBtn) {
+          activeHskFilter = hskBtn.dataset.hskFilter;
+          renderLessonSelector();
+          renderLessonDetail();
+          return;
+        }
+
         const lessonBtn = e.target.closest('[data-lesson-id]');
         if (lessonBtn) {
           activeLessonId = lessonBtn.dataset.lessonId;
@@ -2420,6 +2696,172 @@
       document.body.addEventListener('change', e => {
         if (e.target.id === 'toggle-dlg-py') { showDialoguePinyin = e.target.checked; renderLessonDetail(); }
         if (e.target.id === 'toggle-dlg-vi') { showDialogueVi = e.target.checked; renderLessonDetail(); }
+        if (e.target.classList && e.target.classList.contains('voice-source-select')) {
+          state.voiceSource = e.target.value;
+          saveState();
+          document.querySelectorAll('.voice-source-select').forEach(sel => { sel.value = state.voiceSource; });
+          const labels = { youdao: 'Youdao (tự nhiên, ấm)', google: 'Google (chuẩn, rõ)', baidu: 'Baidu (nữ nhẹ nhàng)', system: 'Giọng có sẵn của máy' };
+          showToast(`Đã đổi giọng đọc: ${labels[state.voiceSource] || state.voiceSource}`);
+          speakZh('你好，今天学习开心吗？');
+        }
+      });
+
+      // Pronunciation Checker (Web Speech API zh-CN)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let scTarget = { hanzi: '决定', pinyin: 'jué dìng', meaning: 'Quyết định' };
+      let scRecognition = null;
+      let scListening = false;
+
+      function getSpeechPool() {
+        const level = (document.getElementById('speech-check-level') || {}).value || 'hsk3';
+        const all = getAllWords();
+        if (level === 'hsk3') return all.filter(w => LESSONS.find(l => l.id === w.lessonId && l.level === 'HSK 3'));
+        if (level === 'hsk12') return all.filter(w => LESSONS.find(l => l.id === w.lessonId && l.level !== 'HSK 3'));
+        return all;
+      }
+
+      function renderSpeechTarget() {
+        const hz = document.getElementById('sc-hanzi');
+        if (!hz) return;
+        hz.textContent = scTarget.hanzi;
+        document.getElementById('sc-pinyin').textContent = scTarget.pinyin || '';
+        document.getElementById('sc-meaning').textContent = scTarget.meaning || '';
+        document.getElementById('sc-result').classList.add('hidden');
+      }
+
+      function pickNextSpeechTarget() {
+        const pool = getSpeechPool();
+        if (!pool.length) return;
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && pick.hanzi === scTarget.hanzi) {
+          pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+        scTarget = { hanzi: pick.hanzi, pinyin: pick.pinyin, meaning: pick.meaning };
+        renderSpeechTarget();
+      }
+
+      window.initSpeechChecker = function() {
+        if (!document.getElementById('sc-hanzi')) return;
+        if (!scTarget || !scTarget.hanzi) pickNextSpeechTarget();
+        renderSpeechTarget();
+      };
+
+      function cleanZhForCompare(str) {
+        return String(str || '').replace(/[\s.,!?;:，。！？；：、“”"'（）()]/g, '').trim();
+      }
+
+      function evaluatePronunciation(heardRaw) {
+        const target = cleanZhForCompare(scTarget.hanzi);
+        const heard = cleanZhForCompare(heardRaw);
+        const targetChars = Array.from(target);
+        const heardChars = Array.from(heard);
+
+        let matched = 0;
+        const diffHtml = targetChars.map(ch => {
+          const idx = heardChars.indexOf(ch);
+          const ok = idx !== -1;
+          if (ok) {
+            matched++;
+            heardChars.splice(idx, 1);
+          }
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-zh text-lg font-semibold border ${ok
+            ? 'bg-jade-light dark:bg-jade/25 border-jade/40 text-jade dark:text-emerald-300'
+            : 'bg-seal-light dark:bg-seal/20 border-seal/40 text-seal'}">${ch}</span>`;
+        }).join('');
+
+        const score = targetChars.length ? Math.round((matched / targetChars.length) * 100) : 0;
+        document.getElementById('sc-result').classList.remove('hidden');
+        document.getElementById('sc-heard-text').textContent = heardRaw || '(chưa nghe rõ)';
+        document.getElementById('sc-char-diff').innerHTML = diffHtml;
+
+        const badge = document.getElementById('sc-score-badge');
+        badge.textContent = `${score}%`;
+        badge.className = score >= 80
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-jade text-white'
+          : score >= 50
+          ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-gold text-white'
+          : 'px-2.5 py-1 rounded-full text-xs font-bold bg-seal text-white';
+
+        const msg = score === 100
+          ? 'Chuẩn không cần chỉnh! Giọng siêu hay luôn!'
+          : score >= 80
+          ? 'Gần chuẩn tuyệt đối rồi! Giữ phong độ nhé.'
+          : score >= 50
+          ? 'Khá ổn rồi, nghe mẫu lại các chữ màu đỏ nha.'
+          : 'Chưa khớp lắm, thử đọc chậm và rõ thanh điệu hơn nhé.';
+        document.getElementById('sc-feedback-text').textContent = msg;
+
+        if (score >= 80) {
+          state.xp += 15;
+          saveState();
+          markStepDone('pinyin', 10);
+          if (window.confetti) confetti({ particleCount: 55, spread: 55, origin: { y: 0.7 } });
+        }
+      }
+
+      function setScListeningUI(on) {
+        scListening = on;
+        const btn = document.getElementById('sc-record-btn');
+        const label = document.getElementById('sc-record-label');
+        if (!btn || !label) return;
+        if (on) {
+          btn.classList.add('ring-4', 'ring-seal/30', 'animate-pulse');
+          label.textContent = 'Đang nghe... (bấm để dừng)';
+        } else {
+          btn.classList.remove('ring-4', 'ring-seal/30', 'animate-pulse');
+          label.textContent = 'Bấm để đọc theo';
+        }
+      }
+
+      document.getElementById('sc-listen-btn')?.addEventListener('click', () => speakZh(scTarget.hanzi));
+      document.getElementById('sc-next-btn')?.addEventListener('click', pickNextSpeechTarget);
+      document.getElementById('speech-check-level')?.addEventListener('change', pickNextSpeechTarget);
+      document.getElementById('sc-use-custom-btn')?.addEventListener('click', () => {
+        const val = (document.getElementById('sc-custom-input').value || '').trim();
+        if (!val) { showToast('Bạn nhập ít nhất 1 chữ Hán nhé!', 'warn'); return; }
+        scTarget = { hanzi: val, pinyin: '', meaning: 'Câu tự nhập của bạn' };
+        renderSpeechTarget();
+        speakZh(val);
+      });
+
+      document.getElementById('sc-record-btn')?.addEventListener('click', () => {
+        if (!SpeechRec) {
+          showToast('Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở bằng Chrome hoặc Safari nhé!', 'warn');
+          return;
+        }
+        if (scListening && scRecognition) {
+          try { scRecognition.stop(); } catch (e) {}
+          setScListeningUI(false);
+          return;
+        }
+        try {
+          scRecognition = new SpeechRec();
+          scRecognition.lang = 'zh-CN';
+          scRecognition.interimResults = false;
+          scRecognition.maxAlternatives = 1;
+          setScListeningUI(true);
+
+          scRecognition.onresult = event => {
+            const transcript = event.results?.[0]?.[0]?.transcript || '';
+            setScListeningUI(false);
+            evaluatePronunciation(transcript);
+          };
+          scRecognition.onerror = err => {
+            setScListeningUI(false);
+            if (err && err.error === 'not-allowed') {
+              showToast('Hãy cho phép trang web dùng Micro trên trình duyệt nhé!', 'warn');
+            } else if (err && err.error === 'no-speech') {
+              showToast('Chưa nghe thấy giọng nói, bạn thử bấm lại gần micro hơn nhé.', 'warn');
+            } else {
+              showToast('Không nhận diện được giọng nói lúc này. Thử lại nhé!', 'warn');
+            }
+          };
+          scRecognition.onend = () => setScListeningUI(false);
+          scRecognition.start();
+        } catch (e) {
+          setScListeningUI(false);
+          showToast('Không thể bật Micro. Hãy kiểm tra quyền truy cập micro.', 'warn');
+        }
       });
 
       // Keyboard shortcuts for flashcards
